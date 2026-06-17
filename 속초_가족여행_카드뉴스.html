@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0">
+<title>속초 가족여행 · 카드 요약본</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --bg:#0E1F24;
+    --paper:#FBFAF6;
+    --ink:#172A30;
+    --ink-soft:#4A5F64;
+    --sea:#2E6B73;
+    --sea-deep:#173E44;
+    --brass:#A57B38;
+    --brass-soft:#D2AC68;
+    --sand:#E2D7C2;
+    --coral:#BE7256;
+    --line:#E2E9E7;
+    --cream:#F4F0E7;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;height:100%;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Pretendard',-apple-system,sans-serif;
+    -webkit-text-size-adjust:100%;
+    overflow:hidden;
+    user-select:none;
+  }
+  .myeong{font-family:'Nanum Myeongjo',serif;}
+
+  /* ===== 무대 (휴대폰 프레임) ===== */
+  .stage{
+    position:relative;
+    width:100%;
+    max-width:460px;
+    height:100dvh;
+    margin:0 auto;
+    display:flex;
+    flex-direction:column;
+    background:
+      radial-gradient(130% 80% at 80% -10%, rgba(165,123,56,0.18), transparent 55%),
+      linear-gradient(160deg,#0B181C 0%, #11272C 60%, #16323A 100%);
+    overflow:hidden;
+  }
+  @supports not (height:100dvh){ .stage{height:100vh;} }
+
+  /* ===== 상단 진행 막대 (인스타 스토리식) ===== */
+  .progress{
+    display:flex;gap:5px;
+    padding:14px 16px 6px;
+    padding-top:max(14px, env(safe-area-inset-top));
+    flex:0 0 auto;z-index:5;
+  }
+  .seg{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,0.18);overflow:hidden;}
+  .seg .fill{display:block;height:100%;width:0;background:var(--brass-soft);border-radius:4px;transition:width .35s ease;}
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:2px 18px 8px;color:var(--cream);flex:0 0 auto;z-index:5;
+  }
+  .topbar .brand{font-size:12px;letter-spacing:0.22em;color:var(--brass-soft);font-weight:600;text-transform:uppercase;}
+  .topbar .count{font-size:13px;color:#CFD9D6;font-variant-numeric:tabular-nums;font-weight:600;}
+
+  /* ===== 카드 트랙 ===== */
+  .track{
+    flex:1 1 auto;
+    display:flex;
+    overflow-x:auto;overflow-y:hidden;
+    scroll-snap-type:x mandatory;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+  }
+  .track::-webkit-scrollbar{display:none;}
+  .card{
+    flex:0 0 100%;width:100%;height:100%;
+    scroll-snap-align:start;scroll-snap-stop:always;
+    padding:8px 14px 16px;
+    display:flex;
+  }
+  .panel{
+    flex:1;border-radius:26px;overflow:hidden;position:relative;
+    display:flex;flex-direction:column;justify-content:center;
+    padding:38px 30px;
+    box-shadow:0 18px 40px rgba(0,0,0,0.28);
+  }
+  /* 카드 유형별 배경 */
+  .panel.light{background:var(--paper);color:var(--ink);}
+  .panel.sea{
+    background:
+      radial-gradient(120% 80% at 85% -5%, rgba(210,172,104,0.30), transparent 55%),
+      linear-gradient(155deg,#173E44 0%, #235C63 60%, #2E6B73 100%);
+    color:var(--cream);
+  }
+  .panel.deepnote{background:linear-gradient(160deg,#1C474E,#0F2A30);color:var(--cream);}
+
+  /* ===== 카드 내부 요소 (큰 글씨) ===== */
+  .ic{font-size:62px;line-height:1;margin-bottom:18px;}
+  .eyebrow{font-size:13px;letter-spacing:0.26em;text-transform:uppercase;font-weight:700;margin:0 0 16px;}
+  .light .eyebrow{color:var(--brass);}
+  .sea .eyebrow,.deepnote .eyebrow{color:var(--brass-soft);}
+  .h{font-family:'Nanum Myeongjo',serif;font-weight:800;letter-spacing:-0.01em;margin:0;}
+  .lead{margin:18px 0 0;line-height:1.62;font-weight:500;}
+  .sub{margin:14px 0 0;line-height:1.7;}
+  .light .sub{color:var(--ink-soft);}
+  .sea .sub,.deepnote .sub{color:#DCE6E3;}
+  .rule{height:1px;background:linear-gradient(90deg,var(--brass-soft),transparent);margin:22px 0;opacity:.7;}
+
+  /* 배지 */
+  .badges{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px;}
+  .badge{font-size:15px;font-weight:700;padding:8px 15px;border-radius:30px;line-height:1.2;}
+  .light .badge{background:#F0F4F2;color:var(--sea-deep);}
+  .badge.cost{background:#FBF1DD;color:#8A6526;}
+  .badge.free{background:#E7F2E9;color:#2F6B43;}
+  .badge.warn{background:#FBE7DF;color:#9B4B30;}
+  .sea .badge{background:rgba(255,255,255,0.14);color:var(--cream);}
+
+  /* 표지형 큰 숫자 */
+  .daynum{font-family:'Nanum Myeongjo',serif;font-weight:800;font-size:128px;line-height:.82;color:var(--brass-soft);letter-spacing:-0.04em;}
+  .dayname{font-family:'Nanum Myeongjo',serif;font-weight:700;margin-top:8px;}
+
+  /* 포인트 리스트(큰 아이콘) */
+  .points{margin:8px 0 0;display:flex;flex-direction:column;gap:20px;}
+  .point{display:flex;align-items:center;gap:16px;}
+  .point .pic{font-size:38px;line-height:1;flex:0 0 auto;width:48px;text-align:center;}
+  .point .ptx b{display:block;font-size:21px;font-weight:800;color:var(--ink);line-height:1.3;}
+  .point .ptx span{display:block;font-size:16px;color:var(--ink-soft);margin-top:3px;line-height:1.5;}
+
+  /* 체크 리스트 */
+  .checks{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:18px;}
+  .checks li{position:relative;padding-left:42px;font-size:19px;line-height:1.5;color:var(--cream);font-weight:500;}
+  .checks li b{color:#fff;}
+  .checks li::before{
+    content:"!";position:absolute;left:0;top:-2px;
+    width:30px;height:30px;border-radius:50%;
+    background:var(--brass);color:#1A1209;font-weight:800;font-size:17px;
+    display:flex;align-items:center;justify-content:center;
+  }
+
+  /* 비용 요약 */
+  .bigcost{font-family:'Nanum Myeongjo',serif;font-weight:800;font-size:46px;color:var(--ink);margin-top:6px;letter-spacing:-0.02em;}
+  .bigcost small{font-size:22px;color:var(--ink-soft);font-weight:400;}
+  .costnote{margin-top:18px;font-size:16px;color:var(--ink-soft);line-height:1.7;}
+
+  /* 표지 힌트 (넘겨보세요) */
+  .hint{
+    position:absolute;left:0;right:0;bottom:26px;text-align:center;
+    color:var(--cream);font-size:15px;font-weight:600;letter-spacing:0.04em;
+    opacity:.92;
+  }
+  .hint .arrow{display:inline-block;margin-left:8px;animation:nudge 1.4s ease-in-out infinite;}
+  @keyframes nudge{0%,100%{transform:translateX(0);opacity:.6;}50%{transform:translateX(8px);opacity:1;}}
+
+  /* ===== 좌우 탭 이동 영역 (스토리식) ===== */
+  .tapzone{position:absolute;top:0;bottom:0;width:34%;z-index:3;}
+  .tapzone.left{left:0;} .tapzone.right{right:0;}
+
+  /* ===== 하단 컨트롤 (큰 버튼) ===== */
+  .nav{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:10px 18px;
+    padding-bottom:max(14px, env(safe-area-inset-bottom));
+    flex:0 0 auto;z-index:6;
+  }
+  .navbtn{
+    display:flex;align-items:center;gap:8px;
+    height:56px;padding:0 24px;border:none;border-radius:30px;cursor:pointer;
+    font-family:inherit;font-size:18px;font-weight:700;
+    background:rgba(255,255,255,0.12);color:var(--cream);
+    transition:background .15s ease, opacity .15s ease;
+  }
+  .navbtn:hover{background:rgba(255,255,255,0.2);}
+  .navbtn:active{transform:scale(.97);}
+  .navbtn .g{font-size:22px;line-height:1;}
+  .navbtn[disabled]{opacity:.28;cursor:default;}
+  .navbtn.primary{background:var(--brass);color:#1A1209;}
+  .navbtn.primary:hover{background:var(--brass-soft);}
+  .pager{color:#CFD9D6;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:0.04em;}
+
+  /* 작은 폰 보정 */
+  @media (max-height:740px){
+    .ic{font-size:52px;margin-bottom:12px;}
+    .daynum{font-size:104px;}
+    .panel{padding:30px 26px;}
+    .navbtn{height:52px;}
+  }
+  @media (max-width:360px){
+    .panel{padding:30px 22px;}
+    .badge{font-size:14px;}
+    .navbtn{padding:0 18px;font-size:17px;}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    .hint .arrow{animation:none;}
+    .seg .fill{transition:none;}
+  }
+
+  /* 데스크톱에서는 휴대폰처럼 보이게 */
+  @media (min-width:600px){
+    body{display:flex;align-items:center;justify-content:center;background:#0A1417;}
+    .stage{height:min(880px,94dvh);border-radius:34px;border:1px solid rgba(255,255,255,0.08);box-shadow:0 30px 80px rgba(0,0,0,0.5);}
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <!-- 진행 막대 -->
+  <div class="progress" id="progress"></div>
+  <div class="topbar">
+    <span class="brand myeong">속초 · 가족 여행</span>
+    <span class="count" id="count">1 / 15</span>
+  </div>
+
+  <!-- 카드 트랙 -->
+  <div class="track" id="track">
+
+    <!-- 1. 표지 -->
+    <div class="card">
+      <div class="panel sea">
+        <p class="eyebrow">Family Trip · 카드 요약본</p>
+        <h1 class="h" style="font-size:40px;line-height:1.22;">속초,<br>가족과 함께하는<br>느린 휴양</h1>
+        <p class="lead" style="font-size:21px;">바다와 호수를 곁에 둔 2박 3일</p>
+        <p class="sub" style="font-size:18px;">부모님과 함께 · 다리가 편안한 평지 코스로 준비했어요.</p>
+        <div class="hint">옆으로 넘겨보세요<span class="arrow">→</span></div>
+      </div>
+    </div>
+
+    <!-- 2. 여행 원칙 -->
+    <div class="card">
+      <div class="panel light">
+        <p class="eyebrow">한눈에</p>
+        <h2 class="h" style="font-size:31px;">이런 여행이에요</h2>
+        <div class="points" style="margin-top:26px;">
+          <div class="point"><span class="pic">🚶</span><span class="ptx"><b>평지만 걸어요</b><span>케이블카·등산 없이 호숫가·해안 산책만</span></span></div>
+          <div class="point"><span class="pic">🕐</span><span class="ptx"><b>줄 서지 않아요</b><span>식사 시간을 붐비는 때를 살짝 비켜서</span></span></div>
+          <div class="point"><span class="pic">☕</span><span class="ptx"><b>충분히 쉬어요</b><span>일정 사이사이 넉넉한 휴식 시간</span></span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. DAY 1 표지 -->
+    <div class="card">
+      <div class="panel sea">
+        <p class="eyebrow">Day One</p>
+        <div class="daynum myeong">01</div>
+        <div class="dayname" style="font-size:26px;">도착, 그리고 쉼의 시작</div>
+        <p class="sub" style="font-size:18px;">진부역 → 속초, 첫날은 가볍고 편안하게.</p>
+      </div>
+    </div>
+
+    <!-- 4. Day1 점심 -->
+    <div class="card">
+      <div class="panel light">
+        <div class="ic">🍲</div>
+        <p class="eyebrow">Day 1 · 점심</p>
+        <h2 class="h" style="font-size:32px;">아바이마을 물회</h2>
+        <p class="lead" style="font-size:20px;">시원한 물회로 여독을 푸는 첫 끼.</p>
+        <p class="sub" style="font-size:17px;">엘리베이터·화장실을 갖춘 무장애 관광지라 이동이 편해요.</p>
+        <div class="badges">
+          <span class="badge cost">1인 1.5만~2만원</span>
+          <span class="badge free">갯배 체험 부담 없음</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Day1 체크인+사우나 -->
+    <div class="card">
+      <div class="panel light">
+        <div class="ic">♨️</div>
+        <p class="eyebrow">Day 1 · 오후</p>
+        <h2 class="h" style="font-size:31px;">리조트 도착 &amp; 사우나</h2>
+        <p class="lead" style="font-size:20px;">짐 풀고, 따뜻하게 몸 풀기.</p>
+        <p class="sub" style="font-size:17px;">설악금호리조트에 머물러요. 입실은 오후 3시부터예요.</p>
+        <div class="badges">
+          <span class="badge cost">사우나 1인 8천원</span>
+          <span class="badge free">예약 필요 없음</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. Day1 저녁+야경 -->
+    <div class="card">
+      <div class="panel light">
+        <div class="ic">🌃</div>
+        <p class="eyebrow">Day 1 · 저녁</p>
+        <h2 class="h" style="font-size:31px;">객실 만찬 &amp; 호수 야경</h2>
+        <p class="lead" style="font-size:20px;">장 본 재료로 도란도란 저녁.</p>
+        <p class="sub" style="font-size:17px;">청초호 호수공원을 평지로 짧게 거닐며 야경을 즐겨요.</p>
+      </div>
+    </div>
+
+    <!-- 7. DAY 2 표지 -->
+    <div class="card">
+      <div class="panel sea">
+        <p class="eyebrow">Day Two</p>
+        <div class="daynum myeong">02</div>
+        <div class="dayname" style="font-size:26px;">리조트에서 보내는 하루</div>
+        <p class="sub" style="font-size:18px;">숙소를 옮겨 체스터톤스에서 온천과 함께.</p>
+      </div>
+    </div>
+
+    <!-- 8. Day2 점심 -->
+    <div class="card">
+      <div class="panel light">
+        <div class="ic">🥣</div>
+        <p class="eyebrow">Day 2 · 점심</p>
+        <h2 class="h" style="font-size:32px;">속초 복추어탕</h2>
+        <p class="lead" style="font-size:20px;">부드럽고 깊은 국물, 속이 편안해요.</p>
+        <p class="sub" style="font-size:17px;">어르신 입맛에도 잘 맞는 따뜻한 별미.</p>
+        <div class="badges"><span class="badge cost">1인 2만원</span></div>
+      </div>
+    </div>
+
+    <!-- 9. Day2 온천 (하이라이트) -->
+    <div class="card">
+      <div class="panel light">
+        <div class="ic">♨️</div>
+        <p class="eyebrow">Day 2 · 오후 · 대표 명소</p>
+        <h2 class="h" style="font-size:30px;">온천수영장 &amp; 노천탕</h2>
+        <p class="lead" style="font-size:20px;">청초호를 바라보며 온천에 몸 담그기.</p>
+        <div class="badges">
+          <span class="badge free">투숙객 무료</span>
+          <span class="badge warn">4~10월만 운영</span>
+        </div>
+        <p class="sub" style="font-size:16px;">겨울철엔 온천 사우나 ‘치유인’(유료)으로 대신해요.</p>
+      </div>
+    </div>
+
+    <!-- 10. Day2 저녁 -->
+    <div class="card">
+      <div class="panel light">
+        <div class="ic">🦪</div>
+        <p class="eyebrow">Day 2 · 저녁</p>
+        <h2 class="h" style="font-size:33px;">속초항찜</h2>
+        <p class="lead" style="font-size:20px;">싱싱한 해산물로 하루를 풍성하게.</p>
+        <div class="badges"><span class="badge cost">1인 2만원</span></div>
+      </div>
+    </div>
+
+    <!-- 11. DAY 3 표지 -->
+    <div class="card">
+      <div class="panel sea">
+        <p class="eyebrow">Day Three</p>
+        <div class="daynum myeong">03</div>
+        <div class="dayname" style="font-size:26px;">여유로운 마무리</div>
+        <p class="sub" style="font-size:18px;">서두르지 않고, 천천히 작별 인사.</p>
+      </div>
+    </div>
+
+    <!-- 12. Day3 산책+점심+작별 -->
+    <div class="card">
+      <div class="panel light">
+        <div class="ic">🌊</div>
+        <p class="eyebrow">Day 3 · 마지막 날</p>
+        <h2 class="h" style="font-size:30px;">여유 산책 &amp; 마지막 한 끼</h2>
+        <p class="lead" style="font-size:19px;">영랑호 부교나 수산시장처럼 평지 코스 한 곳만 천천히.</p>
+        <p class="sub" style="font-size:17px;">정갈한 한 끼 후, 진부역에서 따뜻한 작별 인사를 나눠요.</p>
+        <div class="badges"><span class="badge free">11시 체크아웃</span></div>
+      </div>
+    </div>
+
+    <!-- 13. 꼭 기억할 것 -->
+    <div class="card">
+      <div class="panel deepnote">
+        <p class="eyebrow">미리 챙길 것</p>
+        <h2 class="h" style="font-size:30px;color:#fff;">이건 꼭 기억해요</h2>
+        <ul class="checks" style="margin-top:24px;">
+          <li>파티룸 <b>‘희희낙락’은 사전 예약 필수</b></li>
+          <li>온천 사우나는 <b>매월 첫째 화요일 휴장</b></li>
+          <li>호텔 부대시설은 <b>체크아웃 전까지만</b> 이용</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 14. 비용 요약 -->
+    <div class="card">
+      <div class="panel light">
+        <div class="ic">💰</div>
+        <p class="eyebrow">예상 비용</p>
+        <div class="bigcost myeong">약 40만원 <small>/ 4인</small></div>
+        <p class="sub" style="font-size:18px;margin-top:10px;">식사 · 사우나 · 장보기 기준</p>
+        <p class="costnote">· 온천 사우나 이용 시 1인 약 1.2만원 추가<br>· <b>숙박비와 교통비(KTX·렌터카)는 별도</b>예요.</p>
+      </div>
+    </div>
+
+    <!-- 15. 닫는 카드 -->
+    <div class="card">
+      <div class="panel sea">
+        <p class="eyebrow">For Family</p>
+        <h2 class="h" style="font-size:32px;line-height:1.34;">함께하는 시간이<br>가장 좋은<br>여행입니다</h2>
+        <div class="rule"></div>
+        <p class="sub" style="font-size:19px;line-height:1.75;">서두르지 않아도 좋아요. 건강하고 다정한<br>2박 3일 되시길 바랍니다.</p>
+        <p class="lead myeong" style="font-size:16px;color:var(--brass-soft);margin-top:24px;">— Private Travel Atelier</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 좌우 탭 이동 -->
+  <div class="tapzone left" id="tapL" aria-hidden="true"></div>
+  <div class="tapzone right" id="tapR" aria-hidden="true"></div>
+
+  <!-- 하단 네비게이션 -->
+  <div class="nav">
+    <button class="navbtn" id="prev"><span class="g">‹</span> 이전</button>
+    <span class="pager" id="pager">1 / 15</span>
+    <button class="navbtn primary" id="next">다음 <span class="g">›</span></button>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  var track = document.getElementById('track');
+  var cards = Array.prototype.slice.call(track.children);
+  var total = cards.length;
+  var progress = document.getElementById('progress');
+  var count = document.getElementById('count');
+  var pager = document.getElementById('pager');
+  var prev = document.getElementById('prev');
+  var next = document.getElementById('next');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var idx = 0;
+
+  // 진행 막대 세그먼트 생성
+  var fills = [];
+  for(var i=0;i<total;i++){
+    var seg = document.createElement('span'); seg.className='seg';
+    var fill = document.createElement('span'); fill.className='fill';
+    seg.appendChild(fill); progress.appendChild(seg); fills.push(fill);
+  }
+
+  function render(){
+    for(var i=0;i<total;i++){ fills[i].style.width = (i<=idx)?'100%':'0%'; }
+    count.textContent = (idx+1)+' / '+total;
+    pager.textContent = (idx+1)+' / '+total;
+    prev.disabled = (idx===0);
+    next.disabled = (idx===total-1);
+  }
+
+  function go(i){
+    i = Math.max(0, Math.min(total-1, i));
+    track.scrollTo({ left: cards[i].offsetLeft, behavior: reduce?'auto':'smooth' });
+    idx = i; render();
+  }
+
+  // 스와이프로 위치가 바뀔 때 동기화
+  var ticking=false;
+  track.addEventListener('scroll', function(){
+    if(ticking) return; ticking=true;
+    window.requestAnimationFrame(function(){
+      var w = track.clientWidth || 1;
+      var n = Math.round(track.scrollLeft / w);
+      if(n!==idx){ idx=n; render(); }
+      ticking=false;
+    });
+  }, {passive:true});
+
+  prev.addEventListener('click', function(){ go(idx-1); });
+  next.addEventListener('click', function(){ go(idx+1); });
+  document.getElementById('tapL').addEventListener('click', function(){ go(idx-1); });
+  document.getElementById('tapR').addEventListener('click', function(){ go(idx+1); });
+
+  // 키보드
+  window.addEventListener('keydown', function(e){
+    if(e.key==='ArrowRight') go(idx+1);
+    else if(e.key==='ArrowLeft') go(idx-1);
+  });
+
+  // 리사이즈 시 현재 카드 위치 보정
+  window.addEventListener('resize', function(){
+    track.scrollLeft = cards[idx].offsetLeft;
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
